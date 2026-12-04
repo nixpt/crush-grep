@@ -1,0 +1,12 @@
+[capsule]
+name     = "grep-cli"
+version  = "0.1.0"
+entry    = "src/main.crush"
+language = "crush"
+
+[[dependencies]]
+name = "grep"
+path = "../.."
+
+[capabilities]
+required = ["rust.grep", "rust.walk", "rust.grep_version"]

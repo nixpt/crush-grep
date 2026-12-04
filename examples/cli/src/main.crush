@@ -1,0 +1,36 @@
+// Tiny rg-like CLI: prints path:line:text.
+//   crush-pkg run <plugin flags> -- PATTERN [ROOT] [-i] [-g GLOB]...
+import grep { grep }
+
+fn main() {
+    let argv = sys.args()
+    let pattern = ""
+    let root = "."
+    let opts = {"ignore_case": false, "glob": []}
+    let positional = 0
+    let i = 0
+    while i < len(argv) {
+        let a = argv[i]
+        if a == "-i" {
+            opts["ignore_case"] = true
+        } else if a == "-g" {
+            i = i + 1
+            opts["glob"] = opts["glob"] + [argv[i]]
+        } else if positional == 0 {
+            pattern = a
+            positional = 1
+        } else {
+            root = a
+        }
+        i = i + 1
+    }
+    if pattern == "" {
+        print("usage: crush-grep PATTERN [ROOT] [-i] [-g GLOB]...")
+        return 2
+    }
+    let res = grep(pattern, root, opts)
+    for m in res["matches"] {
+        print(m["path"] + ":" + conv.to_str(m["line"]) + ":" + m["text"])
+    }
+    return 0
+}

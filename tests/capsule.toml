@@ -1,0 +1,12 @@
+[capsule]
+name     = "grep-tests"
+version  = "0.1.0"
+entry    = "test_grep.crush"
+language = "crush"
+
+[[dependencies]]
+name = "grep"
+path = ".."
+
+[capabilities]
+required = ["rust.grep", "rust.walk", "rust.grep_version"]

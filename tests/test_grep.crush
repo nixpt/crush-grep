@@ -1,0 +1,77 @@
+// Run via run-tests.sh with CRUSH_GREP_ROOT=tests/fixtures and the plugin granted.
+// Any failed check throws; the process then exits non-zero.
+import grep { grep, walk, version }
+
+fn check(cond, label) {
+    if not cond {
+        throw "FAIL: " + label
+    }
+    print("ok: " + label)
+}
+
+fn throws_with(f, needle, label) {
+    let msg = ""
+    let threw = false
+    try {
+        f()
+    } catch e {
+        threw = true
+        msg = conv.to_str(e)
+    }
+    check(threw, label + " throws")
+    check(str.contains(msg, needle), label + " mentions '" + needle + "' (got: " + msg + ")")
+}
+
+fn paths(res) {
+    let out = []
+    for m in res["matches"] {
+        out = out + [m["path"]]
+    }
+    return out
+}
+
+fn main() {
+    let root = "fixtures"
+
+    check(version() == "0.1.0", "version is 0.1.0")
+
+    // basic search, case-sensitive, gitignore'd files excluded
+    let r = grep("needle", root, {})
+    check(r["ok"], "grep ok")
+    check(len(r["matches"]) == 2, "two case-sensitive matches")
+    check(json.stringify(paths(r)) == json.stringify(["a.txt", "sub/b.rs"]), "paths a.txt, sub/b.rs")
+    check(r["matches"][0]["line"] == 1, "line number 1")
+    check(r["matches"][0]["text"] == "hello needle", "line text")
+    check(r["files_searched"] == 2, "searched 2 files")
+    check(not r["truncated"], "not truncated")
+    check(not str.contains(json.stringify(paths(r)), "ignored.log"), "gitignored *.log not found")
+    check(not str.contains(json.stringify(paths(r)), "skipme"), "gitignored dir not found")
+
+    // ignore_case
+    let ci = grep("needle", root, {"ignore_case": true})
+    check(len(ci["matches"]) == 3, "ignore_case finds NEEDLE too")
+
+    // glob filter
+    let g = grep("needle", root, {"glob": ["*.rs"]})
+    check(json.stringify(paths(g)) == json.stringify(["sub/b.rs"]), "glob *.rs restricts to sub/b.rs")
+
+    // max_matches / truncated
+    let t = grep("needle", root, {"ignore_case": true, "max_matches": 1})
+    check(len(t["matches"]) == 1 and t["truncated"], "max_matches truncates")
+
+    // walk
+    let w = walk(root, {})
+    check(json.stringify(w["files"]) == json.stringify(["a.txt", "sub/b.rs"]), "walk lists non-ignored non-hidden files")
+    let wh = walk(root, {"hidden": true})
+    check(len(wh["files"]) == 3, "hidden:true also lists the dotfile")
+    check(json.stringify(walk(root, {"glob": ["*.txt"]})["files"]) == json.stringify(["a.txt"]), "walk glob")
+
+    // errors
+    throws_with(|| grep("(", root, {}), "bad regex", "bad regex")
+    throws_with(|| grep("x", root, {"max_matches": "many"}), "max_matches", "bad opts")
+    throws_with(|| grep("x", "..", {}), "outside the allowed base", "root outside CRUSH_GREP_ROOT")
+    throws_with(|| walk("/", {}), "outside the allowed base", "walk of / refused")
+    throws_with(|| grep("x", "no-such-dir", {}), "cannot resolve root", "missing root")
+
+    print("ALL PASSED")
+}

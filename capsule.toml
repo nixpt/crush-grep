@@ -1,0 +1,12 @@
+[capsule]
+name        = "grep"
+version     = "0.1.0"
+description = "ripgrep-backed grep and gitignore-aware walk for Crush, via a host-approved Rust plugin (proof of concept)."
+entry       = "src/grep.crush"
+language    = "crush"
+category    = "library"
+license     = "MIT OR Apache-2.0"
+
+[capabilities]
+required = ["rust.grep", "rust.walk", "rust.grep_version"]
+optional = []

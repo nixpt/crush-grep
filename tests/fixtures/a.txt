@@ -1,0 +1,3 @@
+hello needle
+second line
+NEEDLE upper

@@ -1,0 +1,37 @@
+// ============================================================================
+// grep.crush — ripgrep-backed grep/walk for Crush (needs the crush-grep plugin)
+// ============================================================================
+// Run with a host-approved native plugin:
+//   crush-pkg run --rust-plugin plugin/target/release/libcrush_grep_plugin.so \
+//     --plugin-export rust.grep --plugin-export rust.walk \
+//     --plugin-export rust.grep_version
+//
+// API (opts is an optional Crush map; keys: glob [String], ignore_case Bool,
+// max_matches Int, hidden Bool):
+//   - grep(pattern, root, opts) -> {"ok", "matches": [{"path","line","text"}],
+//                                   "files_searched", "truncated"}
+//   - walk(root, opts)          -> {"ok", "files": [String]}
+//   - version()                 -> String
+// Both throw on {"ok": false}. `root` must be inside CRUSH_GREP_ROOT (default:
+// the process cwd); native code bypasses --fs-root, see README.
+// ============================================================================
+
+fn decode(raw) {
+    let res = json.parse(raw)
+    if not res["ok"] {
+        throw "crush-grep: " + res["error"]
+    }
+    return res
+}
+
+pub fn grep(pattern, root, opts) {
+    return decode(rust.grep(pattern, root, json.stringify(opts)))
+}
+
+pub fn walk(root, opts) {
+    return decode(rust.walk(root, json.stringify(opts)))
+}
+
+pub fn version() {
+    return rust.grep_version()
+}

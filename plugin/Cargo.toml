@@ -1,0 +1,19 @@
+[package]
+name = "crush-grep-plugin"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Host-approved Crush native plugin wrapping ripgrep's library crates."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Pinned exactly: the host (crush-pkg) and the plugin must agree on the ABI.
+# Build the host from the same crush-ast release (0.13.x).
+crush-ffi = "=0.13.0"
+grep-regex = "0.1.15"
+grep-searcher = "0.1.18"
+ignore = "0.4.35"
+serde_json = "1.0.154"
