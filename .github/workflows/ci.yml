@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      # The host must match the plugin's crush-ffi ABI (plugin/Cargo.toml pins =0.13.0).
+      - name: Set up Crush 0.13.0
+        uses: nixpt/setup-crush@v1
+        with:
+          version: "0.13.0"
+          sha256: "8c51e7dcd8415146e48bf6a705e75b6f62e0c65093db9adc6b8d3cc56cf8f745"
+
+      - name: Plugin build, cargo test, clippy, Crush tests, CLI, crush-pkg check
+        run: bash run-tests.sh

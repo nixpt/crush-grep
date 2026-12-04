@@ -29,6 +29,9 @@ CRUSH_GREP_ROOT=/path/to/search crush-pkg run \
   -- 'fn main' /path/to/search            # also: -i, -g GLOB (repeatable)
 ```
 
+CI (`.github/workflows/ci.yml`) installs the Crush 0.13.0 release with
+[setup-crush](https://github.com/nixpt/setup-crush) and runs the same script.
+
 `bash run-tests.sh` builds the plugin, runs `cargo test` and
 `cargo clippy -- -D warnings`, runs the Crush tests against `tests/fixtures`,
 checks that an ungranted export fails with `unknown capability`, runs the CLI
